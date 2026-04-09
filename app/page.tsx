@@ -1,6 +1,26 @@
-import Image from "next/image";
+  const partition = async (
+    arr: typeof initialData,
+    low: number,
+    high: number,
+  ) => {
+    let pIdx = high;
 
-export default function Home() {
+    let pointer = low;
+
+    while (pointer < pIdx) {
+      if (arr[pointer].val > arr[pIdx].val) {
+        const itemJ = arr[pointer];
+
+        arr.splice(pIdx + 1, 0, itemJ);
+        arr.splice(pointer, 1);
+
+        pIdx--;
+      } else {
+        pointer++;
+      }
+    }
+    return pIdx;
+  };
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
