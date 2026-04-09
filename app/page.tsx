@@ -1,3 +1,15 @@
+  const quickSort = async (
+    arr: typeof initialData,
+    low: number,
+    high: number,
+  ) => {
+    if (low < high) {
+      const pivotIdx = await partition(arr, low, high);
+      await quickSort(arr, low, pivotIdx - 1);
+      await quickSort(arr, pivotIdx + 1, high);
+    }
+  };
+
   const partition = async (
     arr: typeof initialData,
     low: number,
