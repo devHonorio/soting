@@ -1,3 +1,52 @@
+"use client";
+import { useState } from "react";
+
+const initialData = [4, 7, 2, 8, 10, 3, 1, 9, 5, 6].map((val, id) => ({
+  val,
+  id,
+}));
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export default function QuickSortPage() {
+  const [items, setItems] = useState(initialData);
+  const [pivotId, setPivotId] = useState<number | null>(null);
+  const [comparingId, setComparingId] = useState<number | null>(null);
+  const [sorting, setSorting] = useState(false);
+
+  const partition = async (
+    arr: typeof initialData,
+    low: number,
+    high: number,
+  ) => {
+    let pIdx = high;
+    setPivotId(arr[pIdx].id);
+    await delay(800);
+
+    let pointer = low;
+
+    while (pointer < pIdx) {
+      setComparingId(arr[pointer].id);
+      await delay(1000);
+
+      if (arr[pointer].val > arr[pIdx].val) {
+        const itemJ = arr[pointer];
+
+        arr.splice(pIdx + 1, 0, itemJ);
+        arr.splice(pointer, 1);
+
+        pIdx--;
+        setItems([...arr]);
+        await delay(800);
+      } else {
+        pointer++;
+      }
+    }
+
+    setComparingId(null);
+    return pIdx;
+  };
+
   const quickSort = async (
     arr: typeof initialData,
     low: number,
@@ -10,88 +59,83 @@
     }
   };
 
-  const partition = async (
-    arr: typeof initialData,
-    low: number,
-    high: number,
-  ) => {
-    let pIdx = high;
-
-    let pointer = low;
-
-    while (pointer < pIdx) {
-      if (arr[pointer].val > arr[pIdx].val) {
-        const itemJ = arr[pointer];
-
-        arr.splice(pIdx + 1, 0, itemJ);
-        arr.splice(pointer, 1);
-
-        pIdx--;
-      } else {
-        pointer++;
-      }
-    }
-    return pIdx;
+  const startSort = async () => {
+    if (sorting) return;
+    setSorting(true);
+    const data = [...items];
+    await quickSort(data, 0, data.length - 1);
+    setPivotId(null);
+    setSorting(false);
   };
+
+  const reset = () => {
+    setItems(initialData);
+    setPivotId(null);
+    setComparingId(null);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex flex-col items-center p-10 bg-zinc-950 h-screen justify-center  min-w-150">
+      <h2 className="text-zinc-100 text-xl font-bold mb-10 uppercase tracking-widest text-center">
+        Quick Sort <br />{" "}
+        <span className="text-sm font-normal text-zinc-500 text-nowrap">
+          DIVIDIR PARA CONQUISTAR
+        </span>
+      </h2>
+
+      <div className="relative h-64 w-125 mb-12 flex items-end">
+        <div className="absolute bottom-0 w-full h-px bg-zinc-800"></div>
+
+        {items.map((item, index) => {
+          const posX = index * 50;
+          const isPivot = pivotId === item.id;
+          const isComparing = comparingId === item.id;
+
+          return (
+            <div
+              key={item.id}
+              className={`absolute bottom-0 w-10 rounded-t-lg flex items-end justify-center pb-2 font-mono text-sm font-black transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)]
+                ${
+                  isPivot
+                    ? "bg-yellow-400 text-black z-30 scale-110 shadow-[0_0_25px_rgba(250,204,21,0.4)]"
+                    : isComparing
+                      ? "bg-red-500 text-white z-20 scale-105"
+                      : "bg-indigo-600 text-white z-10"
+                }
+              `}
+              style={{
+                height: `${item.val * 20}px`,
+                transform: `translateX(${posX}px)`,
+                marginBottom: isComparing || isPivot ? "10px" : "0px",
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+              {item.val}
+              {isPivot && (
+                <span className="absolute -top-8 left-0 w-full text-center text-yellow-400 text-[10px] font-bold">
+                  PIVÔ
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex gap-4">
+        <button
+          onClick={startSort}
+          disabled={sorting}
+          className="bg-white hover:bg-zinc-200 disabled:bg-zinc-800 disabled:text-zinc-500 text-black px-10 py-3 rounded-full font-black transition-all"
+        >
+          {sorting ? "ORDENANDO..." : "ORDENAR AGORA"}
+        </button>
+        <button
+          onClick={reset}
+          disabled={sorting}
+          className="px-6 py-3 text-zinc-400 hover:text-white font-bold transition-colors"
+        >
+          RESETAR
+        </button>
+      </div>
     </div>
   );
 }
